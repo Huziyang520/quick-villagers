@@ -1,3 +1,4 @@
+/*
 package z3roco01.quickvillagers.mixin;
 
 import net.minecraft.component.DataComponentTypes;
@@ -36,3 +37,4 @@ public abstract class SpawnEggItemMixin extends Item {
         }
     }
 }
+*/
