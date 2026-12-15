@@ -35,16 +35,20 @@ public abstract class SpawnEggItemMixin {
             return;
         }
 
+        CompoundTag tag = data.copyTagWithoutId();
+        if (!tag.getBooleanOr("quick_villagers:stored", false)) {
+            return;
+        }
+
+        tag.remove("Pos");
+        tag.remove("Motion");
+
         Villager villager = EntityTypes.VILLAGER.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
         if (villager == null) {
             return;
         }
 
         villager.snapTo(pos.x, pos.y, pos.z, player.getYRot(), 0.0F);
-
-        CompoundTag tag = data.copyTagWithoutId();
-        tag.remove("Pos");
-        tag.remove("Motion");
         TypedEntityData.of(EntityTypes.VILLAGER, tag).loadInto(villager);
 
         world.addFreshEntityWithPassengers(villager);

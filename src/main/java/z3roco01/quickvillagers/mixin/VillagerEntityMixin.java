@@ -42,7 +42,7 @@ public abstract class VillagerEntityMixin {
         CompoundTag tag = output.buildResult();
         tag.remove("Pos");
         tag.remove("Motion");
-
+        tag.putBoolean("quick_villagers:stored", true);
         ItemStack egg = new ItemStack(Items.VILLAGER_SPAWN_EGG);
         egg.set(DataComponents.ENTITY_DATA, TypedEntityData.of(EntityTypes.VILLAGER, tag));
 
