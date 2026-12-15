@@ -3,7 +3,7 @@
     "package": "z3roco01.quickvillagers.mixin",
     "compatibilityLevel": "JAVA_25",
     "mixins": [
-//        "SpawnEggItemMixin",
+        "SpawnEggItemMixin",
         "VillagerEntityMixin"
     ],
     "injectors": {
