@@ -1,63 +1,67 @@
 package z3roco01.quickvillagers.mixin;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.LoreComponent;
-import net.minecraft.component.type.NbtComponent;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.*;
-import net.minecraft.storage.NbtWriteView;
-import net.minecraft.storage.WriteView;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.ErrorReporter;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerData;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.level.storage.TagValueOutput;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import z3roco01.quickvillagers.QuickVillagers;
 
-@Mixin(VillagerEntity.class)
+import java.util.List;
+
+@Mixin(Villager.class)
 public abstract class VillagerEntityMixin {
-    @Shadow
-    protected abstract void writeCustomData(WriteView view);
-
-    @Inject(method="interactMob", at=@At("HEAD"), cancellable = true)
-    private void interactMob(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> ci) {
-        if(player.isSneaking()) {
-            NbtCompound eggData = new NbtCompound();
-
-            NbtWriteView view = NbtWriteView.create(ErrorReporter.EMPTY);
-            this.writeCustomData(view);
-
-            view.putString("id", "minecraft:villager");
-            view.putBoolean("quickvillager:baby", ((VillagerEntity)(Object)this).isBaby());
-
-            eggData.put("EntityTag", view.getNbt());
-
-            ItemStack egg = new ItemStack(Items.VILLAGER_SPAWN_EGG, 1);
-            egg.set(DataComponentTypes.ENTITY_DATA, NbtComponent.of(view.getNbt()));
-
-            String profession = view.getNbt().getCompound("VillagerData").get().getString("profession").get();
-            String type = view.getNbt().getCompound("VillagerData").get().getString("type").get();
-
-            Text loreText = Text.of(Text.translatable("biome.minecraft." + type.substring(type.indexOf(":")+1)).getString()
-                            + " " +
-                            Text.translatable("entity.minecraft.villager." + profession.substring(profession.indexOf(":")+1)).getString());
-            egg.set(DataComponentTypes.LORE, new LoreComponent(loreText.getWithStyle(Style.EMPTY.withColor(Formatting.GRAY).withItalic(false))));
-            //egg.set(QuickVillagerComponents.SPAWN_BABY, ((VillagerEntity)(Object)this).isBaby());
-            player.getInventory().offerOrDrop(egg);
-
-            ((VillagerEntity)(Object)this).discard();
-
-            ci.setReturnValue(ActionResult.SUCCESS);
-            ci.cancel();
+    @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
+    private void quickvillagers$interactMob(Player player, InteractionHand hand,
+                                            CallbackInfoReturnable<InteractionResult> ci) {
+        if (!player.isShiftKeyDown()) {
+            return;
         }
+
+        Villager self = (Villager) (Object) this;
+
+        TagValueOutput output = TagValueOutput.createWithContext(
+                ProblemReporter.DISCARDING, player.registryAccess());
+        self.save(output);
+        CompoundTag tag = output.buildResult();
+
+        ItemStack egg = new ItemStack(Items.VILLAGER_SPAWN_EGG);
+        egg.set(DataComponents.ENTITY_DATA, TypedEntityData.of(EntityTypes.VILLAGER, tag));
+
+        VillagerData data = self.getVillagerData();
+        String profession = data.profession().getRegisteredName();
+        String type = data.type().getRegisteredName();
+        String professionPath = profession.substring(profession.indexOf(':') + 1);
+        String typePath = type.substring(type.indexOf(':') + 1);
+
+        Component loreText = Component.literal(
+                Component.translatable("biome.minecraft." + typePath).getString()
+                        + " "
+                        + Component.translatable("entity.minecraft.villager." + professionPath).getString()
+        ).withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
+
+        egg.set(DataComponents.LORE, new ItemLore(List.of(loreText)));
+        player.getInventory().placeItemBackInInventory(egg, Prediction.SERVER_ONLY);
+
+        self.discard();
+
+        ci.setReturnValue(InteractionResult.SUCCESS);
+        ci.cancel();
     }
 }
