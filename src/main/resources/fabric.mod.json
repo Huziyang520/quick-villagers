@@ -9,7 +9,7 @@
 		"Huziyang520"
 	],
 	"contact": {
-		"github": "https://github.com/Huziyang520/quick-villagers",
+		"homepage": "https://github.com/Huziyang520/quick-villagers",
 		"issues": "https://github.com/Huziyang520/quick-villagers/issues"
 	},
 	"license": "Unlicense",
@@ -33,7 +33,7 @@
 	"custom": {
 		"modmenu": {
 			"links": {
-				"modmenu.备用反馈地址": "https://issue.mengcai.online/",
+				"备用反馈地址": "https://issue.mengcai.online/",
 				"modmenu.curseforge": "https://curseforge.com/minecraft/mc-mods/quick-villagers-unofficial-port"
 			}
 		}
