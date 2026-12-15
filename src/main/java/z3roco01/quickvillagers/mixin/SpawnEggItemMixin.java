@@ -1,6 +1,7 @@
 package z3roco01.quickvillagers.mixin;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -33,6 +34,10 @@ public abstract class SpawnEggItemMixin {
         }
 
         data.loadInto(entity);
+        CompoundTag tag = data.copyTagWithoutId();
+        tag.remove("Pos");
+        tag.remove("Motion");
+        TypedEntityData.of(EntityTypes.VILLAGER, tag).loadInto(entity);
         stack.consume(1, player);
 
         cir.setReturnValue(Optional.of(entity));
