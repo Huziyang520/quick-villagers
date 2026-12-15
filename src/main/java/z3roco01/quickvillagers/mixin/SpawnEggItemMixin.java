@@ -3,9 +3,11 @@ package z3roco01.quickvillagers.mixin;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
@@ -33,14 +35,22 @@ public abstract class SpawnEggItemMixin {
             return;
         }
 
-        data.loadInto(entity);
+        Villager villager = EntityTypes.VILLAGER.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
+        if (villager == null) {
+            return;
+        }
+
+        villager.snapTo(pos.x, pos.y, pos.z, player.getYRot(), 0.0F);
+
         CompoundTag tag = data.copyTagWithoutId();
         tag.remove("Pos");
         tag.remove("Motion");
-        TypedEntityData.of(EntityTypes.VILLAGER, tag).loadInto(entity);
+        TypedEntityData.of(EntityTypes.VILLAGER, tag).loadInto(villager);
+
+        world.addFreshEntityWithPassengers(villager);
         stack.consume(1, player);
 
-        cir.setReturnValue(Optional.of(entity));
+        cir.setReturnValue(Optional.of(villager));
         cir.cancel();
     }
 }
