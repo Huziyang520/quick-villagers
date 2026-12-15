@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "quick_villagers",
 	"version": "${version}",
-	"name": "Quick Villagers",
+	"name": "Quick Villagers Unofficial Port",
 	"description": "Allows you to pickup villagers into a spawn egg !",
 	"authors": [
 		"z3roco01",
