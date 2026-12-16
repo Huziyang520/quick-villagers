@@ -1,15 +1,15 @@
 package z3roco01.quickvillagers.mixin;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.Prediction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +44,8 @@ public abstract class VillagerEntityMixin {
         tag.remove("Motion");
         tag.putBoolean("quick_villagers:stored", true);
         ItemStack egg = new ItemStack(Items.VILLAGER_SPAWN_EGG);
-        egg.set(DataComponents.ENTITY_DATA, TypedEntityData.of(EntityTypes.VILLAGER, tag));
+        EntityType<?> villagerType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("villager"));
+        egg.set(DataComponents.ENTITY_DATA, TypedEntityData.of(villagerType, tag));
 
         VillagerData data = self.getVillagerData();
         String profession = data.profession().getRegisteredName();
@@ -59,7 +60,7 @@ public abstract class VillagerEntityMixin {
         ).withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
 
         egg.set(DataComponents.LORE, new ItemLore(List.of(loreText)));
-        player.getInventory().placeItemBackInInventory(egg, Prediction.SERVER_ONLY);
+        player.getInventory().placeItemBackInInventory(egg);
 
         self.discard();
 

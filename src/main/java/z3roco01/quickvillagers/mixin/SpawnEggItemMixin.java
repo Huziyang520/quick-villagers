@@ -1,11 +1,12 @@
 package z3roco01.quickvillagers.mixin;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
@@ -27,11 +28,13 @@ public abstract class SpawnEggItemMixin {
                                                      EntityType<? extends Mob> entityType,
                                                      ServerLevel world, Vec3 pos, ItemStack stack,
                                                      CallbackInfoReturnable<Optional<Mob>> cir) {
-        if (entityType != EntityTypes.VILLAGER) {
+        EntityType<?> villagerType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("villager"));
+
+        if (entityType != villagerType) {
             return;
         }
         TypedEntityData<EntityType<?>> data = stack.get(DataComponents.ENTITY_DATA);
-        if (data == null || data.type() != EntityTypes.VILLAGER) {
+        if (data == null || data.type() != villagerType) {
             return;
         }
 
@@ -43,13 +46,13 @@ public abstract class SpawnEggItemMixin {
         tag.remove("Pos");
         tag.remove("Motion");
 
-        Villager villager = EntityTypes.VILLAGER.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
+        Villager villager = (Villager) villagerType.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
         if (villager == null) {
             return;
         }
 
         villager.snapTo(pos.x, pos.y, pos.z, player.getYRot(), 0.0F);
-        TypedEntityData.of(EntityTypes.VILLAGER, tag).loadInto(villager);
+        TypedEntityData.of(villagerType, tag).loadInto(villager);
 
         world.addFreshEntityWithPassengers(villager);
         stack.consume(1, player);
