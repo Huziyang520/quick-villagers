@@ -1,7 +1,7 @@
 # Quick Villagers Unofficial Port
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Huziyang520/quick-villagers/26.4/dev/src/main/resources/assets/quick_villagers/icon.png![img.png](img.png)" width="128" alt="Quick Villagers Unofficial Port icon">
+  <img src="https://github.com/Huziyang520/quick-villagers/blob/master/src/main/resources/assets/quick_villagers/icon.png" width="128" alt="Quick Villagers Unofficial Port icon">
 </p>
 
 ## English
